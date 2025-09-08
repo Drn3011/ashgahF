@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atividade DOM: Conceitos Básicos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        #contador {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        #caracteres {
+            margin-top: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Atividade 2 – DOM: conceitos básicos</h1>
+
+    <!-- Contador de cliques -->
+    <div id="contador">Contador: 0</div>
+    <button id="incrementar">Incrementar</button>
+    <button id="decrementar">Decrementar</button>
+
+    <hr />
+
+    <!-- Campo para texto dinâmico -->
+    <label for="campoTexto">Digite uma mensagem e pressione Enter:</label><br />
+    <input type="text" id="campoTexto" placeholder="Digite aqui..." />
+    <div id="textoAdicionado"></div>
+
+    <p id="caracteres">Caracteres digitados (sem espaços): 0</p>
+
+    <hr />
+
+    <!-- Adicionar novo item -->
+    <label for="tipoLista">Escolha o tipo de lista:</label>
+    <select id="tipoLista">
+        <option value="ordenada">Lista Ordenada</option>
+        <option value="naoOrdenada">Lista Não Ordenada</option>
+    </select>
+    <input type="text" id="itemLista" placeholder="Digite o item para adicionar" />
+    <button id="adicionarItem">Adicionar Item</button>
+    <div id="listasContainer"></div>
+
+    <hr />
+
+    <!-- Botão reset -->
+    <button id="resetar">Resetar Tudo</button>
+
+    <script>
+        // Variáveis de controle
+        let contador = 0;
+
+        // Elementos HTML
+        const contadorDiv = document.getElementById('contador');
+        const btnIncrementar = document.getElementById('incrementar');
+        const btnDecrementar = document.getElementById('decrementar');
+        const campoTexto = document.getElementById('campoTexto');
+        const textoAdicionadoDiv = document.getElementById('textoAdicionado');
+        const caracteresSpan = document.getElementById('caracteres');
+        const tipoListaSelect = document.getElementById('tipoLista');
+        const itemListaInput = document.getElementById('itemLista');
+        const adicionarItemBtn = document.getElementById('adicionarItem');
+        const listasContainer = document.getElementById('listasContainer');
+        const resetarBtn = document.getElementById('resetar');
+
+        // Atualizar contador na tela
+        function atualizarContador() {
+            contadorDiv.textContent = `Contador: ${contador}`;
+        }
+
+        // Incrementar contador
+        btnIncrementar.addEventListener('click', () => {
+            contador++;
+            atualizarContador();
+        });
+
+        // Decrementar contador (não negativo)
+        btnDecrementar.addEventListener('click', () => {
+            if (contador > 0) {
+                contador--;
+                atualizarContador();
+            } else {
+                alert('O contador já está em zero!');
+            }
+        });
+
+        // Monitorar caracteres digitados no campo de texto
+        campoTexto.addEventListener('input', () => {
+            const textoSemEspaco = campoTexto.value.replace(/\s/g, '');
+            caracteresSpan.textContent = `Caracteres digitados (sem espaços): ${textoSemEspaco.length}`;
+        });
+
+        // Quando usuário pressiona Enter no campo de texto
+        campoTexto.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault(); // evita enviar formulário
+                if (campoTexto.value.trim() !== '') {
+                    // Criar novo parágrafo e adicionar ao container
+                    const p = document.createElement('p');
+                    p.textContent = campoTexto.value;
+                    textoAdicionadoDiv.appendChild(p);
+                    campoTexto.value = '';
+                    caracteresSpan.textContent = 'Caracteres digitados (sem espaços): 0';
+                }
+            }
+        });
+
+        // Função para criar ou retornar lista existente do tipo selecionado
+        function obterOuCriarLista(tipo) {
+            // Verifica se já existe uma lista do tipo selecionado no container
+            let lista = listasContainer.querySelector(tipo === 'ordenada' ? 'ol' : 'ul');
+            if (!lista) {
+                lista = document.createElement(tipo === 'ordenada' ? 'ol' : 'ul');
+                listasContainer.appendChild(lista);
+            }
+            return lista;
+        }
+
+        // Adicionar novo item na lista
+        adicionarItemBtn.addEventListener('click', () => {
+            const textoItem = itemListaInput.value.trim();
+            if (textoItem === '') {
+                alert('Por favor, digite um texto para o item da lista.');
+                return;
+            }
+            const tipo = tipoListaSelect.value === 'ordenada' ? 'ordenada' : 'naoOrdenada';
+            const lista = obterOuCriarLista(tipo === 'ordenada' ? 'ordenada' : 'naoOrdenada');
+
+            const li = document.createElement('li');
+            li.textContent = textoItem;
+            lista.appendChild(li);
+
+            itemListaInput.value = '';
+        });
+
+        // Resetar tudo
+        resetarBtn.addEventListener('click', () => {
+            contador = 0;
+            atualizarContador();
+
+            textoAdicionadoDiv.innerHTML = '';
+            listasContainer.innerHTML = '';
+
+            campoTexto.value = '';
+            caracteresSpan.textContent = 'Caracteres digitados (sem espaços): 0';
+            itemListaInput.value = '';
+        });
+
+        // Inicializa contador na tela
+        atualizarContador();
+    </script>
+</body>
+</html>
